@@ -1,0 +1,41 @@
+name: FreshFlow CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm install --no-audit --no-fund
+          npm --prefix server install --no-audit --no-fund
+          npm --prefix client install --no-audit --no-fund
+
+      - name: Lint backend and frontend
+        run: npm run lint
+
+      - name: Typecheck backend and frontend
+        run: |
+          npm --prefix server run typecheck
+          npm --prefix client run typecheck
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Build production bundles
+        run: npm run build
